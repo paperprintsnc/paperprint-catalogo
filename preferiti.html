@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Articoli Preferiti - PaperPrint</title>
+  <style>
+    :root{--blue:#2563eb;--text:#0f172a;--muted:#64748b}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;color:var(--text)}
+    header{height:72px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center}
+    .wrap{width:min(1320px,calc(100% - 32px));margin:auto}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:900}
+    .brand img{width:44px;height:44px;object-fit:contain}
+    .actions{display:flex;gap:10px}
+    .btn{border:1px solid #cbd5e1;background:#fff;color:var(--text);border-radius:12px;padding:10px 12px;text-decoration:none;font-weight:800}
+    main{padding:28px 0 50px}
+    h1{margin:0 0 6px;font-size:34px}
+    .subtitle{color:var(--muted);margin-bottom:18px}
+    .subtitle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .subtitle-row .subtitle{margin:0}
+    .view-switch{display:flex;gap:6px;padding:4px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+    .view-btn{width:38px;height:34px;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:18px;cursor:pointer;display:grid;place-items:center}
+    .view-btn.active{background:#111827;color:#fff}
+    .groups{display:flex;flex-direction:column;gap:28px}
+    .groups.list-view .grid{grid-template-columns:1fr}
+    .groups.list-view .card{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:150px}
+    .groups.list-view .image{height:150px}
+    .groups.list-view .content{padding:16px}
+    .groups.list-view .title{min-height:auto}
+    .group-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:20px}
+    .group-count{color:var(--muted);font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(15,23,42,.06);display:flex;flex-direction:column}
+    .image{height:180px;background:linear-gradient(135deg,#e8eefc,#f6f9ff);display:grid;place-items:center;position:relative;overflow:hidden}
+    .image img{width:100%;height:100%;object-fit:contain;padding:10px;background:#fff}
+    .code{position:absolute;left:10px;top:10px;background:rgba(15,23,42,.78);color:#fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900;z-index:2}
+    .heart{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:999px;border:1px solid #fecaca;background:rgba(255,255,255,.96);color:#dc2626;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 8px 18px rgba(15,23,42,.12);z-index:3}
+    .heart::after{content:'+';position:absolute;right:-2px;bottom:-2px;width:17px;height:17px;border-radius:999px;background:#dc2626;color:#fff;border:2px solid #fff;font-size:12px;line-height:13px;font-weight:900;text-align:center}
+    .content{padding:14px;display:flex;flex-direction:column;gap:9px;flex:1}
+    .title{font-weight:900;min-height:40px;line-height:1.25}
+    .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+    .category-link{color:#2563eb;text-decoration:none;font-weight:900}
+    .footer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+    .price{color:#dc2626;font-size:18px;font-weight:900}
+    .cart-add{border:none;border-radius:12px;background:#2563eb;color:#fff;padding:10px 12px;font-weight:900;cursor:pointer}
+    .cart-add:hover{background:#1d4ed8}
+    .empty{border:1px dashed #cbd5e1;border-radius:16px;background:#fff;padding:34px;text-align:center;color:var(--muted);font-weight:800}
+    .toast{position:fixed;right:18px;bottom:18px;background:#0f172a;color:#fff;border-radius:12px;padding:12px 16px;font-weight:800;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
+    .toast.show{opacity:1;transform:none}
+    @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(max-width:580px){header{height:auto;padding:10px 0}.topbar{align-items:flex-start}.brand span{font-size:14px}.grid{grid-template-columns:1fr}.image{height:220px}h1{font-size:28px}.subtitle-row{align-items:flex-start}.groups.list-view .card{grid-template-columns:110px minmax(0,1fr);min-height:130px}.groups.list-view .image{height:130px}.groups.list-view .content{padding:10px}.groups.list-view .meta{align-items:flex-start;flex-direction:column}.groups.list-view .cart-add{padding:8px 10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" id="brandLink" href="client.html">
+        <img src="assets/logo.png" alt="PaperPrint" onerror="this.style.display='none'">
+        <span>Articoli Preferiti</span>
+      </a>
+      <div class="actions">
+        <a class="btn" id="catalogLink" href="client.html">← Catalogo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <h1>Articoli Preferiti</h1>
+      <div class="subtitle-row">
+        <div class="subtitle" id="subtitle">Caricamento…</div>
+        <div class="view-switch" id="viewSwitch" role="group" aria-label="Visualizzazione preferiti">
+          <button class="view-btn" id="gridView" type="button" title="Visualizza griglia" aria-label="Visualizza griglia">▦</button>
+          <button class="view-btn" id="listView" type="button" title="Visualizza elenco" aria-label="Visualizza elenco">☰</button>
+        </div>
+      </div>
+      <div class="groups" id="groups"></div>
+      <div class="empty" id="empty" style="display:none">Nessun articolo preferito disponibile nel feed attuale.</div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/client-favorites.js"></script>
+  <script>
+  (async function(){
+    const sb = window.__pp_supabase_client || null;
+    const params = new URLSearchParams(location.search);
+    const assistId = (params.get('as_client') || '').trim();
+    const groupsEl = document.getElementById('groups');
+    const emptyEl = document.getElementById('empty');
+    const subtitleEl = document.getElementById('subtitle');
+    const toastEl = document.getElementById('toast');
+
+    function esc(value){
+      return String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+    }
+
+    function eur(value){
+      const n = Number(String(value ?? '').replace(',','.'));
+      return isFinite(n) ? n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}) : '—';
+    }
+
+    function showToast(message){
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      setTimeout(()=>toastEl.classList.remove('show'),1800);
+    }
+
+    function normalize(row){
+      const get=(...keys)=>{ for(const k of keys){ if(row[k]!=null && String(row[k]).trim()!=='') return row[k]; } return ''; };
+      return {
+        code:String(get('ItemCode','ItemKey','Code','SKU','sku')||'').trim(),
+        name:String(get('Descrizione','Description','Name','Titolo','title')||'').trim(),
+        cat:String(get('MacroCategoria','Categoria','Category','Group','GroupName','group')||'').trim(),
+        sell:get('PrezzoVendita','PrezzoVerS','Prezzo','SellPrice','price'),
+        img:String(get('L','ImageL','AssetL','ImgL','asset_l')||get('XL','ImageXL','AssetXL','ImgXL','asset_xl')||get('S','ImageS','AssetS','ImgS','asset_s')||'').trim()
+      };
+    }
+
+    async function loadFeed(){
+      try{
+        const response=await fetch('output/feed_prodotti.json',{cache:'no-store'});
+        if(response.ok){
+          const json=await response.json();
+          return Array.isArray(json.items)?json.items:(Array.isArray(json)?json:[]);
+        }
+      }catch(_){ }
+      try{
+        const response=await fetch('output/feed_prodotti.csv',{cache:'no-store'});
+        if(!response.ok) return [];
+        const text=await response.text();
+        const lines=text.split(/\r?\n/).filter(Boolean);
+        if(!lines.length) return [];
+        const sep=(lines[0].match(/;/g)?.length||0)>=(lines[0].match(/,/g)?.length||0)?';':',';
+        const split=line=>{const out=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){cur+='"';i++;}else quoted=!quoted;}else if(ch===sep&&!quoted){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
+        const headers=split(lines[0]).map(x=>x.trim());
+        return lines.slice(1).map(line=>{const cols=split(line);const row={};headers.forEach((h,i)=>row[h]=cols[i]??'');return row;});
+      }catch(_){ return []; }
+    }
+
+    let effectiveCartKey='pp_cart_v1';
+
+    function loadCart(){
+      try{
+        const raw=localStorage.getItem(effectiveCartKey);
+        const cart=raw?JSON.parse(raw):{items:[]};
+        return cart&&Array.isArray(cart.items)?cart:{items:[]};
+      }catch(_){ return {items:[]}; }
+    }
+
+    function saveCart(cart){
+      try{ localStorage.setItem(effectiveCartKey,JSON.stringify(cart)); }catch(_){ }
+    }
+
+    if(!sb){
+      location.href='client-login.html';
+      return;
+    }
+
+    const {data:userData,error:userError}=await sb.auth.getUser();
+    const user=userData?.user;
+    if(userError||!user){location.href='client-login.html';return;}
+
+    const {data:profile,error:profileError}=await sb
+      .from('profiles')
+      .select('id,role,is_active,full_name,email')
+      .eq('id',user.id)
+      .maybeSingle();
+    if(profileError||!profile||profile.is_active===false){location.href='client-login.html';return;}
+
+    const role=String(profile.role||'').toLowerCase();
+    let effectiveClientId='';
+    let isAssist=false;
+    if(role==='client'){
+      if(assistId&&String(assistId)!==String(user.id)){location.href='client.html';return;}
+      effectiveClientId=user.id;
+    }else if(role==='admin'){
+      if(!assistId){location.href='admin.html';return;}
+      effectiveClientId=assistId;
+      isAssist=true;
+    }else{
+      location.href='index.html';return;
+    }
+
+    effectiveCartKey='pp_cart_v1_' + String(effectiveClientId);
+
+    const qs=isAssist?`?as_client=${encodeURIComponent(effectiveClientId)}`:'';
+    document.getElementById('brandLink').href=`client.html${qs}`;
+    document.getElementById('catalogLink').href=`client.html${qs}`;
+
+    await window.PaperPrintFavorites.init({sb,clientId:effectiveClientId});
+    const favorites=await window.PaperPrintFavorites.list();
+    const codes=new Set(favorites.map(row=>String(row.item_code||'').trim()).filter(Boolean));
+    const feed=await loadFeed();
+    const items=feed.map(normalize).filter(item=>item.code&&codes.has(item.code));
+
+    subtitleEl.textContent=`${items.length} articol${items.length===1?'o':'i'} preferit${items.length===1?'o':'i'} disponibili nel catalogo attuale`;
+
+    if(!items.length){emptyEl.style.display='block';return;}
+
+    const grouped=new Map();
+    for(const item of items){
+      const cat=item.cat||'Senza categoria';
+      if(!grouped.has(cat)) grouped.set(cat,[]);
+      grouped.get(cat).push(item);
+    }
+
+    const categories=[...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
+    for(const [category,categoryItems] of categories){
+      const section=document.createElement('section');
+      const categoryUrl=`categoria_client.html?cat=${encodeURIComponent(category)}${isAssist?`&as_client=${encodeURIComponent(effectiveClientId)}`:''}`;
+      section.innerHTML=`<h2 class="group-title"><a class="category-link" href="${esc(categoryUrl)}">${esc(category)}</a> <span class="group-count">${categoryItems.length} articoli</span></h2><div class="grid"></div>`;
+      const grid=section.querySelector('.grid');
+      for(const item of categoryItems){
+        const card=document.createElement('article');
+        card.className='card';
+        card.innerHTML=`
+          <div class="image">
+            <div class="code">${esc(item.code)}</div>
+            <button class="heart active" type="button" data-code="${esc(item.code)}" title="Rimuovi dai preferiti" aria-label="Rimuovi dai preferiti">♥</button>
+            ${item.img?`<img src="${esc(item.img)}" alt="${esc(item.name)}">`:''}
+          </div>
+          <div class="content">
+            <div class="title">${esc(item.name||'Prodotto')}</div>
+            <div class="meta">
+              <a class="category-link" href="categoria_client.html?cat=${encodeURIComponent(category)}${isAssist?`&amp;as_client=${encodeURIComponent(effectiveClientId)}`:''}">${esc(category)}</a>
+              <span>Cod. ${esc(item.code)}</span>
+            </div>
+            <div class="footer-row">
+              <div class="price">${eur(item.sell)}</div>
+              <button class="cart-add" type="button">+ Aggiungi</button>
+            </div>
+          </div>`;
+        card.querySelector('.heart').addEventListener('click',async event=>{
+          const button=event.currentTarget;
+          button.disabled=true;
+          try{
+            await window.PaperPrintFavorites.toggle(item.code);
+            showToast('Rimosso dai preferiti');
+            card.remove();
+            const remaining=grid.querySelectorAll('.card').length;
+            if(!remaining) section.remove();
+            if(!groupsEl.querySelector('.card')) emptyEl.style.display='block';
+            subtitleEl.textContent=`${groupsEl.querySelectorAll('.card').length} articol${groupsEl.querySelectorAll('.card').length===1?'o':'i'} preferit${groupsEl.querySelectorAll('.card').length===1?'o':'i'} disponibili nel catalogo attuale`;
+          }catch(error){
+            console.error(error);
+            showToast('Impossibile aggiornare i preferiti');
+            button.disabled=false;
+          }
+        });
+        card.querySelector('.cart-add').addEventListener('click',()=>{
+          const cart=loadCart();
+          const existing=cart.items.find(row=>String(row.code)===String(item.code));
+          if(existing){
+            existing.qty=Math.min(99,(Number(existing.qty)||0)+1);
+          }else{
+            cart.items.push({
+              code:item.code,
+              name:item.name||'',
+              price:item.sell||'',
+              qty:1,
+              img:item.img||''
+            });
+          }
+          saveCart(cart);
+          showToast('Aggiunto al carrello');
+        });
+        card.addEventListener('click',event=>{
+          if(event.target.closest('button')) return;
+          const openUrl=`categoria_client.html?cat=${encodeURIComponent(category)}&q=${encodeURIComponent(item.code)}&open=${encodeURIComponent(item.code)}${isAssist?`&as_client=${encodeURIComponent(effectiveClientId)}`:''}`;
+          location.href=openUrl;
+        });
+        card.style.cursor='pointer';
+        grid.appendChild(card);
+      }
+      groupsEl.appendChild(section);
+    }
+
+    const viewSwitch=document.getElementById('viewSwitch');
+    const gridViewBtn=document.getElementById('gridView');
+    const listViewBtn=document.getElementById('listView');
+    const viewKey='pp_favorites_view_' + String(effectiveClientId);
+
+    function applyView(mode){
+      const isList=mode==='list';
+      groupsEl.classList.toggle('list-view',isList);
+      gridViewBtn.classList.toggle('active',!isList);
+      listViewBtn.classList.toggle('active',isList);
+      gridViewBtn.setAttribute('aria-pressed',(!isList).toString());
+      listViewBtn.setAttribute('aria-pressed',isList.toString());
+      try{ localStorage.setItem(viewKey,mode); }catch(_){ }
+    }
+
+    let savedView='grid';
+    try{ savedView=localStorage.getItem(viewKey)==='list'?'list':'grid'; }catch(_){ }
+    applyView(savedView);
+
+    viewSwitch.addEventListener('click',event=>{
+      const target=event.target.closest('.view-btn');
+      if(!target) return;
+      applyView(target.id==='listView'?'list':'grid');
+    });
+  })();
+  </script>
+</body>
+</html>
