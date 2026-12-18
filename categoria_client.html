@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Categoria Cliente</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/supabase-config.js"></script>
   <script src="assets/client-favorites.js"></script>
@@ -115,6 +116,51 @@
 
     .favorite-link{display:block;margin:8px auto 10px;width:max-content;border:1px solid rgba(220,38,38,.22);border-radius:12px;background:#fff1f2;color:#b91c1c;padding:8px 10px;font-weight:900;cursor:pointer;text-align:center;text-decoration:none}
     .favorite-link[hidden]{display:none}
+
+    body{font-family:Poppins,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#eaf1f8,#f5f8fc 260px);background-attachment:fixed}
+    .wrap{max-width:1270px;padding:0 12px}
+    .cat-sticky{width:auto;max-width:1240px;margin:26px auto 18px;padding:14px 18px;top:8px;border:0;border-radius:16px;background:rgba(242,246,251,.9);box-shadow:0 10px 28px rgba(58,85,120,.12);backdrop-filter:blur(16px)}
+    .cat-sticky-inner{max-width:none}
+    .cat-sticky-row{grid-template-columns:minmax(140px,max-content) minmax(150px,1fr) max-content;gap:14px}
+    .cat-title-wrap{min-width:0;display:flex;align-items:center;gap:12px}
+    .cat-title-wrap h1{min-width:0;color:#ff4d00;font-size:19px;font-weight:800;overflow-wrap:anywhere}
+    .cat-title-wrap h1::first-line{color:#ff4d00}
+    .cat-title-wrap .sub{display:none}
+    .meta-head{margin:0;color:#101a31;font-size:18px;white-space:nowrap}
+    .search{padding:10px 14px;border:0;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.08);font:inherit;font-size:12px;outline:none}
+    .search:focus{box-shadow:0 0 0 2px #60a5fa,0 4px 14px rgba(15,23,42,.08)}
+    .cat-nav{gap:7px;flex-wrap:nowrap}
+    .cat-back,.cat-cart{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:9px 10px;border:0;border-radius:10px;background:#ffca05;color:#093b91;font:inherit;font-size:12px;font-weight:800;line-height:1;cursor:pointer;text-decoration:none}
+    .cat-back:hover{background:#ffda42}
+    .cat-nav svg{width:17px;height:17px;flex:0 0 17px}
+    .cat-cart{background:#ff510b;color:#fff}
+    .cat-cart:hover{background:#e94705}
+    .cat-cart-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#fff;color:#f04b0b;font-size:12px}
+    .cat-back:focus-visible,.cat-cart:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+    .grid{max-width:980px;margin:0 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .card{display:flex;flex-direction:column;border-radius:13px;box-shadow:0 5px 12px rgba(15,23,42,.08)}
+    .img{height:180px;flex:0 0 180px;background:#eff3f8}
+    .img img{width:100%;height:100%;max-height:none;object-fit:contain}
+    .badge{top:7px;left:7px;font-size:10px}
+    .favorite{top:8px;right:8px;width:36px;height:36px;font-size:19px}
+    .content{display:flex;flex:1;flex-direction:column;padding:10px}
+    .title{min-height:51px;margin:0;font-size:13px;line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+    .row{align-items:center;margin:auto 0 0;gap:6px}
+    .row>.muted{display:none}
+    .stock{font-size:10px}
+    .price{white-space:nowrap;font-size:16px}
+    .cta{margin-top:8px;gap:6px}
+    .cta button{padding:9px 4px;border:0;border-radius:10px;font-family:inherit;font-size:11px}
+    .cta .add{background:#1e63f2}
+    .cta .details{background:#f1df58}
+    #empty,footer{max-width:980px;margin-left:auto;margin-right:auto}
+    .pp-cart-popover{z-index:140;overflow-y:auto}
+    .pp-modal-overlay{z-index:200;padding:12px}
+    .pp-modal{max-height:calc(100vh - 24px);overflow-y:auto}
+    @media(max-width:1100px){.cat-sticky-row{grid-template-columns:minmax(0,1fr) minmax(180px,1fr)}.cat-nav{grid-column:1/-1;justify-self:start;flex-wrap:wrap}.actions{order:0}}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:650px){.cat-sticky{margin:10px auto 14px;padding:10px}.cat-sticky-row{grid-template-columns:minmax(0,1fr);gap:8px}.cat-title-wrap{flex-wrap:wrap;gap:4px 10px}.cat-title-wrap h1{font-size:17px}.meta-head{font-size:15px}.cat-nav{grid-column:auto;gap:5px}.cat-back,.cat-cart{padding:8px;font-size:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-modal-left{min-height:0}}
+    @media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
@@ -129,13 +175,13 @@
           </div>
 
           <div class="actions">
-            <input id="q" class="search" placeholder="Cerca per nome, brand o codice..." />
+            <input id="q" class="search" aria-label="Cerca per nome, brand o codice" placeholder="Cerca per nome, brand o codice..." />
           </div>
 
           <div class="cat-nav">
             <button type="button" class="cat-back" id="btnBack">← Indietro</button>
-            <a class="cat-back" id="btnHome" href="client.html">🏠 Home</a>
-            <a class="cat-back" id="btnCats" href="client.html">📂 Categorie</a>
+            <a class="cat-back" id="btnHome" href="client.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg> Home</a>
+            <a class="cat-back" id="btnCats" href="client.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Categorie</a>
             <a class="cat-back" id="btnFavorites" href="preferiti.html">♥ Preferiti</a>
           </div>
         </div>
@@ -243,14 +289,8 @@
       b = document.createElement("button");
       b.id = "ppCartBtn";
       b.type = "button";
-      b.innerHTML = `🛒 <span id="ppCartCount">0</span>`;
-      b.style.cssText = "display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #eab308;border-radius:12px;background:#facc15;color:#1e3a8a;cursor:pointer;font-weight:800;transition:all .15s ease";
-      b.addEventListener("mouseenter", ()=>{ b.style.background="#fbbf24"; });
-      b.addEventListener("mouseleave", ()=>{ b.style.background="#facc15"; b.style.transform="translateY(0)"; });
-      b.addEventListener("mousedown", ()=>{ b.style.background="#eab308"; b.style.transform="translateY(1px)"; });
-      b.addEventListener("mouseup", ()=>{ b.style.background="#fbbf24"; });
-      b.addEventListener("focus", ()=>{ b.style.boxShadow="0 0 0 3px rgba(250,204,21,.35)"; });
-      b.addEventListener("blur", ()=>{ b.style.boxShadow="none"; b.style.background="#facc15"; b.style.transform="translateY(0)"; });
+      b.className = "cat-cart";
+      b.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h3l2.4 12.4A2 2 0 0 0 9.4 17h9.8a2 2 0 0 0 2-1.6L23 7H6"/></svg> Carrello <span class="cat-cart-count" id="ppCartCount">0</span>`;
       b.addEventListener("click", (e)=>{ e.preventDefault(); toggleCartPopover(); });
       nav.appendChild(b);
       return b;
@@ -260,7 +300,6 @@
       ensureCartBtn();
       const c = document.getElementById("ppCartCount");
       c.textContent = String(cartCount(loadCart()));
-      c.style.cssText = "display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;background:rgba(37,99,235,.12);color:#2563eb;border-radius:999px;padding:0 6px;font-size:12px;font-weight:900";
     }
 
     function ensureCartPopover(){
@@ -323,7 +362,7 @@
       }
     }
 
-    function openCartPopover(){ const p=ensureCartPopover(); renderCartPopover(); p.classList.add("open"); }
+    function openCartPopover(){ const p=ensureCartPopover(), b=ensureCartBtn(); renderCartPopover(); const top=Math.min(b.getBoundingClientRect().bottom+8,window.innerHeight-80); p.style.top=`${top}px`; p.style.maxHeight=`${window.innerHeight-top-12}px`; p.classList.add("open"); }
     function closeCartPopover(){ const p=document.getElementById("ppCartPopover"); if (p) p.classList.remove("open"); }
     function toggleCartPopover(){ const p=ensureCartPopover(); p.classList.contains("open")?closeCartPopover():openCartPopover(); }
 
@@ -468,7 +507,7 @@
         emptyEl.style.display="block"; emptyEl.textContent="Nessun articolo trovato."; metaEl.textContent="0 articoli";
         return;
       }
-      emptyEl.style.display="none"; metaEl.textContent=`${list.length} articoli`;
+      emptyEl.style.display="none"; metaEl.textContent=`${list.length} ${list.length===1?"articolo":"articoli"}`;
 
       for(const it of list){
         if(it.code) itemByCode.set(String(it.code), it);
@@ -636,7 +675,11 @@
             return;
           }
           target.classList.add('highlight-product');
-          target.scrollIntoView({behavior:'smooth',block:'center'});
+          const header=document.querySelector('.cat-sticky');
+          const headerBottom=header.offsetHeight+(parseFloat(getComputedStyle(header).top)||0);
+          const available=Math.max(0,window.innerHeight-headerBottom);
+          const top=window.scrollY+target.getBoundingClientRect().top-headerBottom-Math.max(0,(available-target.offsetHeight)/2);
+          window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
           setTimeout(()=>target.classList.remove('highlight-product'),4500);
         }));
       }
