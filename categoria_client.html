@@ -40,7 +40,7 @@
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
     .card{display:block}
     .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.05)}
-    .img{position:relative;min-height:180px;background:#f1f5f9;display:flex;align-items:center;justify-content:center}
+    .img{position:relative;height:220px;background:#f1f5f9;display:flex;align-items:center;justify-content:center}
     .img img{max-width:100%;max-height:220px;object-fit:contain}
     .badge{position:absolute;top:8px;left:8px;background:#0f172a;color:#fff;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
     .content{padding:12px}
@@ -113,7 +113,7 @@
     .highlight-product{position:relative;z-index:10;border:2px solid #2563eb;border-radius:12px;box-shadow:0 0 0 3px rgba(37,99,235,.25);}
     .card.highlight-product{outline:3px solid #2563eb;box-shadow:0 16px 38px rgba(37,99,235,.22);transform:translateY(-2px)}
 
-    .favorite-link{display:block;margin:8px auto 10px;width:max-content;border:1px solid rgba(220,38,38,.22);border-radius:12px;background:#fff1f2;color:#b91c1c;padding:8px 10px;font-weight:900;cursor:pointer;text-align:center}
+    .favorite-link{display:block;margin:8px auto 10px;width:max-content;border:1px solid rgba(220,38,38,.22);border-radius:12px;background:#fff1f2;color:#b91c1c;padding:8px 10px;font-weight:900;cursor:pointer;text-align:center;text-decoration:none}
     .favorite-link[hidden]{display:none}
   </style>
 </head>
@@ -487,7 +487,7 @@
           </div>
           <div class="content">
             <div class="title">${esc(it.name||"(senza nome)")}</div>
-            <button class="favorite-link" type="button" data-code="${esc(it.code||"")}" hidden>Vai ai preferiti</button>
+            <a class="favorite-link" href="preferiti.html${assistClient ? `?as_client=${encodeURIComponent(assistClient)}` : ""}" hidden>Vai ai preferiti</a>
             <div class="row"><div class="muted">${esc(it.brand||"")}</div><div class="stock ${stockClass}">${stockText}</div><div class="price">${eur(it.sell)||"—"}</div></div>
             <div class="cta">
               <button class="add" data-code="${esc(it.code||"")}">+ Aggiungi</button>
@@ -501,7 +501,7 @@
         if(favorite && window.PaperPrintFavorites){
           window.PaperPrintFavorites.paintButton(favorite,it.code);
         }
-        const favoriteLink=card.querySelector('button.favorite-link');
+        const favoriteLink=card.querySelector('a.favorite-link');
         if(favorite && favoriteLink && window.PaperPrintFavorites){
           const active=window.PaperPrintFavorites.isFavorite(it.code);
           favoriteLink.hidden=!active;
@@ -536,7 +536,7 @@
         try{
           await window.PaperPrintFavorites.toggle(favorite.dataset.code);
           window.PaperPrintFavorites.paintButton(favorite,favorite.dataset.code);
-          const favoriteLink=favorite.closest('.card')?.querySelector('button.favorite-link');
+          const favoriteLink=favorite.closest('.card')?.querySelector('a.favorite-link');
           if(favoriteLink){const active=window.PaperPrintFavorites.isFavorite(favorite.dataset.code);favoriteLink.hidden=!active;favoriteLink.classList.toggle('is-active',active)}
         }catch(error){console.error('[Preferiti]',error)}finally{favorite.disabled=false}
         return;
@@ -628,13 +628,17 @@
       unlockScroll();
 
       if(highlightCode){
-        setTimeout(()=>{
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
           const target=Array.from(gridEl.querySelectorAll('.card')).find(card=>String(card.dataset.code||'')===String(highlightCode));
-          if(!target)return;
+          if(!target){
+            emptyEl.style.display="block";
+            emptyEl.textContent="L'articolo selezionato non è disponibile in questa categoria.";
+            return;
+          }
           target.classList.add('highlight-product');
           target.scrollIntoView({behavior:'smooth',block:'center'});
           setTimeout(()=>target.classList.remove('highlight-product'),4500);
-        },120);
+        }));
       }
     }
 
