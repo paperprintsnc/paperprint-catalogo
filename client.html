@@ -92,7 +92,6 @@
           <button class="btn" id="btnSearch" type="button">Cerca Articolo</button>
         </div>
         <button class="btn btn-secondary" id="btnFiscal" type="button" style="display:none">Dati Fiscali</button>
-        <button class="btn btn-secondary" id="btnFavorites" type="button">♥ Preferiti</button>
         <button class="btn btn-cart" id="btnCart" type="button" title="Carrello">🛒 Carrello <span class="cart-badge" id="cartBadge">0</span></button>
         <button class="btn btn-secondary" id="btnLogout" type="button">Logout</button>
       </div>
@@ -545,9 +544,6 @@
       console.error(e);
       if (warnLine){ warnLine.style.display='block'; warnLine.textContent='Errore caricamento catalogo.'; }
     });
-
-    const favoritesButton=document.getElementById('btnFavorites');
-    if(favoritesButton){favoritesButton.addEventListener('click',()=>{window.location.href=`preferiti.html${ASSIST_QS}`})}
   })();
   </script>
 </body>

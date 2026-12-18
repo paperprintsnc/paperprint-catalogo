@@ -6,7 +6,6 @@
   <title>Categoria Cliente</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/supabase-config.js"></script>
-  <script src="assets/client-favorites.js"></script>
 
   <style>
     :root{
@@ -38,13 +37,12 @@
     @media (max-width:980px){.cat-sticky-row{grid-template-columns:1fr;gap:8px}.cat-nav{justify-self:start}.actions{order:3}}
 
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-    .card{display:block}
-    .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.05)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.05)}
     .img{position:relative;min-height:180px;background:#f1f5f9;display:flex;align-items:center;justify-content:center}
     .img img{max-width:100%;max-height:220px;object-fit:contain}
     .badge{position:absolute;top:8px;left:8px;background:#0f172a;color:#fff;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
     .content{padding:12px}
-    .title{font-weight:800;margin-bottom:8px;min-height:40px;text-align:center}
+    .title{font-weight:800;margin-bottom:8px;min-height:40px}
     .row{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
     .muted{color:var(--muted);font-size:13px}
     .stock{font-size:12px;font-weight:800}
@@ -106,15 +104,6 @@
     .pp-qty .btns{display:flex;flex-direction:column}
     .pp-qty .btns button{border:none;border-left:1px solid var(--line);background:#7fffd454;padding:8px 18px;cursor:pointer}
     .pp-cart{border:none;background:#ffbc20;color:#fff;padding:10px 35px;border-radius:12px;cursor:pointer;font-size:25px}
-    .favorite{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:999px;border:1px solid rgba(220,38,38,.18);background:rgba(255,255,255,.96);color:#dc2626;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(15,23,42,.12);z-index:2}
-    .favorite.active{color:#111827;border-color:#111827}
-    .favorite::after{content:'+';position:absolute;right:-2px;bottom:-2px;width:17px;height:17px;border-radius:999px;background:#dc2626;color:#fff;border:2px solid #fff;font-size:12px;line-height:13px;font-weight:900;text-align:center}
-    .favorite.active::after{content:'−';background:#111827}
-    .highlight-product{position:relative;z-index:10;border:2px solid #2563eb;border-radius:12px;box-shadow:0 0 0 3px rgba(37,99,235,.25);}
-    .card.highlight-product{outline:3px solid #2563eb;box-shadow:0 16px 38px rgba(37,99,235,.22);transform:translateY(-2px)}
-
-    .favorite-link{display:block;margin:8px auto 10px;width:max-content;border:1px solid rgba(220,38,38,.22);border-radius:12px;background:#fff1f2;color:#b91c1c;padding:8px 10px;font-weight:900;cursor:pointer;text-align:center}
-    .favorite-link[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -136,7 +125,6 @@
             <button type="button" class="cat-back" id="btnBack">← Indietro</button>
             <a class="cat-back" id="btnHome" href="client.html">🏠 Home</a>
             <a class="cat-back" id="btnCats" href="client.html">📂 Categorie</a>
-            <a class="cat-back" id="btnFavorites" href="preferiti.html">♥ Preferiti</a>
           </div>
         </div>
       </div>
@@ -147,43 +135,43 @@
     <footer id="foot"></footer>
   </div>
 
-    <div id="ppModalOverlay" class="pp-modal-overlay" aria-hidden="true">
-      <div class="pp-modal" role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
-        <div class="pp-modal-head">
-          <h3 class="pp-modal-title" id="ppModalTitle">Dettagli</h3>
-          <button class="pp-modal-close" id="ppModalClose" type="button" aria-label="Chiudi">✕</button>
-        </div>
-        <div class="pp-modal-body">
-          <div class="pp-modal-left">
-            <div class="pp-modal-left-top">
-              <div class="pp-modal-label">Descrizione prodotto</div>
-              <p class="pp-modal-long" id="ppModalLong">—</p>
-            </div>
-            <div class="pp-modal-attrs-wrap">
-              <div class="pp-modal-attrs-title">Dettaglio Prodotto</div>
-              <table class="pp-modal-attrs-table">
-                <tbody id="ppModalAttrsBody"><tr><td colspan="2" class="pp-attrs-empty">Nessun attributo disponibile</td></tr></tbody>
-              </table>
-            </div>
+  <div id="ppModalOverlay" class="pp-modal-overlay" aria-hidden="true">
+    <div class="pp-modal" role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
+      <div class="pp-modal-head">
+        <h3 class="pp-modal-title" id="ppModalTitle">Dettagli</h3>
+        <button class="pp-modal-close" id="ppModalClose" type="button" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="pp-modal-body">
+        <div class="pp-modal-left">
+          <div class="pp-modal-left-top">
+            <div class="pp-modal-label">Descrizione prodotto</div>
+            <p class="pp-modal-long" id="ppModalLong">—</p>
           </div>
-          <div class="pp-modal-right">
-            <div class="pp-modal-imgbox"><img id="ppModalImg" alt="Foto prodotto" /></div>
-            <div class="pp-modal-info">
-              <span id="ppModalStock" class="pp-stock-value"></span>
-              <span id="ppModalMultiple" class="pp-multiple-badge" style="display:none;"></span>
+          <div class="pp-modal-attrs-wrap">
+            <div class="pp-modal-attrs-title">Dettaglio Prodotto</div>
+            <table class="pp-modal-attrs-table">
+              <tbody id="ppModalAttrsBody"><tr><td colspan="2" class="pp-attrs-empty">Nessun attributo disponibile</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="pp-modal-right">
+          <div class="pp-modal-imgbox"><img id="ppModalImg" alt="Foto prodotto" /></div>
+          <div class="pp-modal-info">
+            <span id="ppModalStock" class="pp-stock-value"></span>
+            <span id="ppModalMultiple" class="pp-multiple-badge" style="display:none;"></span>
+          </div>
+          <div class="pp-modal-footer">
+            <div class="pp-modal-price"><div class="big" id="ppModalPrice">—</div><div class="sub">(iva esclusa)</div></div>
+            <div class="pp-qty" aria-label="Quantità">
+              <div class="val" id="ppQtyVal">1</div>
+              <div class="btns"><button type="button" id="ppQtyUp">▲</button><button type="button" id="ppQtyDown">▼</button></div>
             </div>
-            <div class="pp-modal-footer">
-              <div class="pp-modal-price"><div class="big" id="ppModalPrice">—</div><div class="sub">(iva esclusa)</div></div>
-              <div class="pp-qty" aria-label="Quantità">
-                <div class="val" id="ppQtyVal">1</div>
-                <div class="btns"><button type="button" id="ppQtyUp">▲</button><button type="button" id="ppQtyDown">▼</button></div>
-              </div>
-              <button class="pp-cart" type="button" id="ppAddCart">🛒</button>
-            </div>
+            <button class="pp-cart" type="button" id="ppAddCart">🛒</button>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
   <script>
   (function(){
@@ -191,7 +179,6 @@
     const cat = params.get("cat") || "";
     const initialQ = params.get("q") || "";
     const assistClient = (params.get("as_client") || "").trim();
-    const highlightCode = params.get("highlight") || "";
 
     const titleEl = document.getElementById("pageTitle");
     const subEl = document.getElementById("pageSub");
@@ -203,7 +190,6 @@
     const btnBack = document.getElementById("btnBack");
     const btnHome = document.getElementById("btnHome");
     const btnCats = document.getElementById("btnCats");
-    const favoritesLink=document.getElementById('btnFavorites');
 
     const itemByCode = new Map();
     const LEGACY_CART_KEY = "pp_cart_v1";
@@ -482,31 +468,18 @@
         card.innerHTML = `
           <div class="img">
             <div class="badge">${esc(it.code||"SKU")}</div>
-            <button class="favorite" type="button" data-code="${esc(it.code||"")}" aria-label="Preferito" title="Preferito">♡</button>
             ${img?`<img src="${esc(img)}" alt="${esc(it.name||'Prodotto')}">`:`<div class="muted">Nessuna foto</div>`}
           </div>
           <div class="content">
             <div class="title">${esc(it.name||"(senza nome)")}</div>
-            <button class="favorite-link" type="button" data-code="${esc(it.code||"")}" hidden>Vai ai preferiti</button>
-            <div class="row"><div class="muted">${esc(it.brand||"")}</div><div class="stock ${stockClass}">${stockText}</div><div class="price">${eur(it.sell)||"—"}</div></div>
+            <div class="row"><div class="muted">${esc(it.brand||"")}</div><div class="stock ${stockClass}">${stockText}</div></div>
+            <div class="row"><div class="price">${eur(it.sell)||"—"}</div></div>
             <div class="cta">
               <button class="add" data-code="${esc(it.code||"")}">+ Aggiungi</button>
               <button class="details" data-code="${esc(it.code||"")}">Dettagli</button>
             </div>
-          </div>
-        `;
-        card.dataset.code=String(it.code||"");
+          </div>`;
         gridEl.appendChild(card);
-        const favorite=card.querySelector('button.favorite');
-        if(favorite && window.PaperPrintFavorites){
-          window.PaperPrintFavorites.paintButton(favorite,it.code);
-        }
-        const favoriteLink=card.querySelector('button.favorite-link');
-        if(favorite && favoriteLink && window.PaperPrintFavorites){
-          const active=window.PaperPrintFavorites.isFavorite(it.code);
-          favoriteLink.hidden=!active;
-          favoriteLink.classList.toggle('is-active',active);
-        }
       }
     }
 
@@ -520,7 +493,7 @@
       );
     }
 
-    gridEl.addEventListener("click",async (ev)=>{
+    gridEl.addEventListener("click",(ev)=>{
       const d=ev.target.closest("button.details");
       if(d){ openDetailsByCode(d.dataset.code); return; }
       const a=ev.target.closest("button.add");
@@ -529,17 +502,6 @@
         if(!it) return;
         addToCart(it, qtyStepFromItem(it));
         renderCartPopover();
-      }
-      const favorite=ev.target.closest("button.favorite");
-      if(favorite){
-        favorite.disabled=true;
-        try{
-          await window.PaperPrintFavorites.toggle(favorite.dataset.code);
-          window.PaperPrintFavorites.paintButton(favorite,favorite.dataset.code);
-          const favoriteLink=favorite.closest('.card')?.querySelector('button.favorite-link');
-          if(favoriteLink){const active=window.PaperPrintFavorites.isFavorite(favorite.dataset.code);favoriteLink.hidden=!active;favoriteLink.classList.toggle('is-active',active)}
-        }catch(error){console.error('[Preferiti]',error)}finally{favorite.disabled=false}
-        return;
       }
     });
 
@@ -570,11 +532,9 @@
         if (role === "client"){
           if (assistClient && assistClient !== user.id){ location.href = "client.html"; return; }
           setCartKey(user.id);
-          window.__pp_effective_client_id = user.id;
         } else if (role === "admin"){
           if (!assistClient){ location.href = "admin.html"; return; }
           setCartKey(assistClient);
-          window.__pp_effective_client_id = assistClient;
         } else {
           CART_KEY = LEGACY_CART_KEY;
         }
@@ -589,7 +549,6 @@
       const extra = assistClient ? `?as_client=${encodeURIComponent(assistClient)}` : "";
       if (btnHome) btnHome.href = `client.html${extra}`;
       if (btnCats) btnCats.href = `client.html${extra}`;
-      if(favoritesLink) favoritesLink.href=`preferiti.html${extra}`;
 
       titleEl.textContent = cat || "Categoria Cliente";
       subEl.textContent = cat ? "Prodotti della categoria selezionata" : "Nessuna categoria specificata.";
@@ -616,26 +575,12 @@
       const items = raw.map(normalizeItem).filter(x=>(x.cat||"").trim()!=="");
       const inCat = items.filter(it=>(it.cat||"").trim().toLowerCase()===cat.trim().toLowerCase());
 
-      if(window.PaperPrintFavorites && window.__pp_supabase_client){
-        await window.PaperPrintFavorites.init({sb:window.__pp_supabase_client,clientId:window.__pp_effective_client_id||''});
-      }
-
       if(initialQ) qEl.value = initialQ;
       render(applyFilter(inCat));
       qEl.addEventListener("input", ()=>render(applyFilter(inCat)));
 
       updateCartBadge();
       unlockScroll();
-
-      if(highlightCode){
-        setTimeout(()=>{
-          const target=Array.from(gridEl.querySelectorAll('.card')).find(card=>String(card.dataset.code||'')===String(highlightCode));
-          if(!target)return;
-          target.classList.add('highlight-product');
-          target.scrollIntoView({behavior:'smooth',block:'center'});
-          setTimeout(()=>target.classList.remove('highlight-product'),4500);
-        },120);
-      }
     }
 
     init();
