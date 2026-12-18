@@ -32,6 +32,14 @@
     .topbar #btnFavorites,.topbar #btnLogout{border-left:1px solid rgba(16,34,71,.2);border-radius:0}
     .topbar .btn-cart{background:#ffd700;color:#111827}
     .topbar .btn svg{width:20px;height:20px;flex:0 0 20px}
+    .favorite-heart{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px}
+    .topbar .favorite-heart svg{width:34px;height:34px;flex:0 0 34px}
+    .favorite-heart.active svg{fill:#df1738;stroke:#c51634;filter:drop-shadow(0 2px 4px rgba(220,38,38,.35))}
+    .favorite-heart.active{animation:heartbeat 2.4s ease-in-out infinite}
+    .favorite-count{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:10px;font-weight:900;line-height:1;pointer-events:none}
+    .favorite-count.many{font-size:7px}
+    @keyframes heartbeat{0%,20%,40%,100%{transform:scale(1)}10%{transform:scale(1.5)}30%{transform:scale(1.32)}}
+    @media (prefers-reduced-motion:reduce){.favorite-heart.active{animation:none}}
     @media (max-width:1150px){.topbar-inner{flex-wrap:wrap;gap:8px}.brand{flex:1 1 100%;max-width:none}.actions{flex-wrap:wrap;gap:8px}.searchbar{flex:1 1 100%}}
     @media (max-width:560px){.topbar-inner{padding:8px}.topbar .btn{padding:9px;font-size:12px}.brand img{width:46px;height:46px;flex-basis:46px}}
     .container{max-width:1320px;margin:0 auto;padding:40px 20px 26px}
@@ -86,7 +94,7 @@
           <input id="articleSearch" type="search" placeholder="Cerca per SKU o descrizione…">
           <button class="btn" id="btnSearch" type="button">Cerca Articolo</button>
         </div>
-        <button class="btn btn-secondary" id="btnFavorites" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Preferiti</button>
+        <button class="btn btn-secondary" id="btnFavorites" type="button"><span class="favorite-heart" id="favoriteHeart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="favorite-count" id="favoriteCount"></span></span> Preferiti</button>
         <button class="btn btn-cart" id="btnCart" type="button" title="Carrello"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h3l2.4 12.4A2 2 0 0 0 9.4 17h9.8a2 2 0 0 0 2-1.6L23 7H6"/></svg> Carrello <span class="cart-badge" id="cartBadge">0</span></button>
         <button class="btn btn-secondary" id="btnLogout" type="button">Logout</button>
       </div>
@@ -146,6 +154,10 @@
     const toastEl = document.getElementById('toast');
     const welcomeEl = document.getElementById('welcomeText');
     const btnLogout = document.getElementById('btnLogout');
+    const favoritesButton = document.getElementById('btnFavorites');
+    const favoriteHeart = document.getElementById('favoriteHeart');
+    const favoriteCount = document.getElementById('favoriteCount');
+    let favoritesRequest = 0;
 
     const cartBadge = document.getElementById('cartBadge');
     const btnCart = document.getElementById('btnCart');
@@ -183,6 +195,33 @@
       toastEl.textContent = text || '';
       toastEl.classList.add('show');
       setTimeout(()=>toastEl.classList.remove('show'), 2000);
+    }
+
+    async function updateFavoritesCount(){
+      if (!EFFECTIVE_CLIENT_ID) return;
+      const request = ++favoritesRequest;
+      try{
+        const { count, error } = await sb.from('client_favorites')
+          .select('item_code', { count:'exact', head:true })
+          .eq('client_id', EFFECTIVE_CLIENT_ID);
+        if (error) throw error;
+        if (!Number.isInteger(count) || count < 0) throw new Error('Conteggio preferiti non disponibile');
+        if (request !== favoritesRequest) return;
+        favoriteHeart.classList.toggle('active', count > 0);
+        favoriteCount.textContent = count > 0 ? String(count) : '';
+        favoriteCount.classList.toggle('many', count >= 1000);
+        const label = `Preferiti: ${count} ${count === 1 ? 'articolo salvato' : 'articoli salvati'}`;
+        favoritesButton.setAttribute('aria-label', label);
+        favoritesButton.title = label;
+      }catch(error){
+        if (request !== favoritesRequest) return;
+        console.error('[Preferiti] Conteggio non disponibile:', error);
+        favoriteHeart.classList.remove('active');
+        favoriteCount.textContent = '';
+        favoritesButton.setAttribute('aria-label', 'Preferiti: conteggio non disponibile');
+        favoritesButton.title = 'Conteggio preferiti non disponibile';
+        showToast('Impossibile aggiornare il numero dei preferiti');
+      }
     }
 
     function loadCart(){
@@ -436,6 +475,7 @@
 
       ASSIST_QS = IS_ASSIST ? `?as_client=${encodeURIComponent(EFFECTIVE_CLIENT_ID)}` : '';
       setClientCartKey(EFFECTIVE_CLIENT_ID);
+      updateFavoritesCount();
 
       try{
         const brandLink = document.querySelector('a.brand[href="client.html"]');
@@ -463,13 +503,14 @@
     }
 
     window.addEventListener('storage', (e)=>{ if (e.key === CART_KEY) updateCartBadge(); });
+    document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') updateFavoritesCount(); });
+    window.addEventListener('pageshow', (e)=>{ if (e.persisted) updateFavoritesCount(); });
 
     guardAndInit().catch((e)=>{
       console.error(e);
       if (warnLine){ warnLine.style.display='block'; warnLine.textContent='Errore caricamento catalogo.'; }
     });
 
-    const favoritesButton=document.getElementById('btnFavorites');
     if(favoritesButton){favoritesButton.addEventListener('click',()=>{window.location.href=`preferiti.html${ASSIST_QS}`})}
   })();
   </script>
